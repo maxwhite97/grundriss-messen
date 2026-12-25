@@ -1,0 +1,59 @@
+name: Release bauen
+
+# Start von Hand: Actions -> Release bauen -> Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, z. B. 1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Version pruefen
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Ungueltige Version: $env:VERSION" }
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: .exe bauen
+        run: |
+          python -m pip install pymupdf==2.3 pillow==13.0.0 pyinstaller==6.22.3
+          if ($LASTEXITCODE) { exit 1 }
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Grundriss-Messen grundriss_messen.py
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Kurzer Starttest
+        run: |
+          $p = Start-Process dist\Grundriss-Messen.exe -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { throw "Programm hat sich beendet (Code $($p.ExitCode))" }
+          taskkill /PID $p.Id /T /F
+          exit 0
+
+      - name: Release anlegen
+        run: |
+          $sha = (Get-FileHash dist\Grundriss-Messen.exe -Algorithm SHA256).Hash.ToLower()
+          @(
+            'Windows-Programm zum Messen von Strecken und Flächen in Grundrissen (PDF, JPG, PNG, BMP, TIFF).'
+            ''
+            '**Installation:** `Grundriss-Messen.exe` herunterladen und starten. Python ist nicht nötig. Die Datei ist nicht signiert, deshalb kann Windows beim ersten Start warnen.'
+            ''
+            '**Lizenz:** AGPL-3.0. Der Quellcode dieser Version hängt unten als „Source code“ an. Die .exe enthält [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 2.3 (AGPL-3.0) und [Pillow](https://github.com/python-pillow/Pillow) 13.0.0.'
+            ''
+            ('SHA-256: `' + $sha + '`')
+          ) | Set-Content notes.md -Encoding utf8
+          gh release create "v$env:VERSION" dist/Grundriss-Messen.exe --target $env:GITHUB_SHA --title "Grundriss-Messen $env:VERSION" --notes-file notes.md
