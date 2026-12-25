@@ -12,7 +12,13 @@ Windows-Programm, mit dem du in Grundrissen Strecken und Flächen misst. Plan la
 - Projekte speichern und öffnen (`.gmp`), Export als CSV für Excel
 - Warnung, wenn sich die Linien einer Fläche überkreuzen
 
-## Starten
+## Herunterladen
+
+Die fertige `Grundriss-Messen.exe` für Windows findest du unter [Releases](https://github.com/maxwhite97/grundriss-messen/releases/latest). Du brauchst dafür kein Python und musst nichts installieren.
+
+Die Datei ist nicht signiert, deshalb kann Windows beim ersten Start warnen.
+
+## Mit Python starten oder selbst bauen
 
 Du brauchst Windows und Python 3.10 oder neuer von [python.org](https://www.python.org/downloads/). Hake beim Installieren „Add Python to PATH“ an. Lade das Projekt über **Code → Download ZIP** herunter und entpacke es.
 
@@ -43,4 +49,8 @@ Du brauchst Windows und Python 3.10 oder neuer von [python.org](https://www.pyth
 
 ## Verwendete Bibliotheken
 
-[PyMuPDF](https://pymupdf.readthedocs.io/) und [Pillow](https://python-pillow.github.io/)
+[PyMuPDF](https://github.com/pymupdf/PyMuPDF) (AGPL-3.0) und [Pillow](https://github.com/python-pillow/Pillow)
+
+## Lizenz
+
+[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Du darfst das Programm nutzen, ändern und weitergeben. Gibst du es weiter, auch verändert, muss der Quellcode unter derselben Lizenz verfügbar sein.
