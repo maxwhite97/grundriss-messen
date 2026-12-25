@@ -1,0 +1,18 @@
+# Bau-Ergebnisse
+build/
+build_env/
+dist/
+*.spec
+__pycache__/
+
+# Eigene Pläne und Messungen nicht veröffentlichen
+*.gmp
+*.gmp.tmp
+*.csv
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
